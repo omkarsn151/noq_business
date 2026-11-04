@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sizer/sizer.dart';
 import 'package:noq_business/core/common/app_button.dart';
+import 'package:noq_business/core/common/app_snackbar.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 import 'package:noq_business/core/utils/date_formats.dart';
 import 'package:noq_business/features/bookings/repository/bookings_repository.dart';
@@ -379,14 +380,9 @@ class _TimeGrid extends StatelessWidget {
       itemBuilder: (context, index) {
         final slot = times[index];
         final isSelected = selected.contains(index);
-        // Only a chip that can carry the whole run is a valid start; a chip
-        // already inside the run stays tappable so it can be cleared.
-        final canStart = canStartRunAt(
-          times,
-          index,
-          requiredSlots,
-          blockMinutes,
-        );
+        // A chip is painted by its own status only. Whether the whole visit
+        // fits from here is checked on tap, so a free chip never looks taken.
+        final isAvailable = slot.isAvailable;
 
         final Color background;
         final Color borderColor;
@@ -395,7 +391,7 @@ class _TimeGrid extends StatelessWidget {
           background = AppColors.primary;
           borderColor = AppColors.primary;
           labelColor = AppColors.background;
-        } else if (!canStart) {
+        } else if (!isAvailable) {
           background = AppColors.borderLight.withValues(alpha: 0.3);
           borderColor = AppColors.borderLight;
           labelColor = AppColors.textSecondary;
@@ -410,10 +406,29 @@ class _TimeGrid extends StatelessWidget {
               ? () => context.read<WalkinSlotsBloc>().add(
                   const WalkinSlotSelectionCleared(),
                 )
-              : canStart
-              ? () => context.read<WalkinSlotsBloc>().add(
-                  WalkinSlotStartSelected(slot.start!),
-                )
+              : isAvailable
+              ? () {
+                  if (!canStartRunAt(
+                    times,
+                    index,
+                    requiredSlots,
+                    blockMinutes,
+                  )) {
+                    final totalMinutes =
+                        state.model?.summary.totalDurationMinutes ?? 0;
+                    AppSnackbar.warning(
+                      context,
+                      'This visit needs $totalMinutes min ($requiredSlots '
+                      'back-to-back slots). ${formatTime(slot.start)} '
+                      "doesn't have enough free time after it — please "
+                      'pick another start time.',
+                    );
+                    return;
+                  }
+                  context.read<WalkinSlotsBloc>().add(
+                    WalkinSlotStartSelected(slot.start!),
+                  );
+                }
               : null,
           child: Container(
             decoration: BoxDecoration(
