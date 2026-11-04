@@ -91,6 +91,16 @@ class ServiceTile extends StatelessWidget {
             ),
           ),
         ),
+        if (service.isPopular)
+          Positioned(
+            top: 0.6.h,
+            left: 1.2.w,
+            child: Icon(
+              Icons.star_rounded,
+              size: 15.sp,
+              color: AppColors.primary,
+            ),
+          ),
         if (showDeleteButton)
           Positioned(
             top: 0.h,

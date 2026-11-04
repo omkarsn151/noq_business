@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:noq_business/core/common/app_appbar.dart';
 import 'package:noq_business/core/common/app_search_field.dart';
+import 'package:noq_business/core/common/app_snackbar.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 import 'package:noq_business/features/service/bloc/service_bloc.dart';
 import 'package:noq_business/features/service/bloc/service_event.dart';
@@ -53,7 +54,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ServiceBloc, ServiceState>(
+    return BlocConsumer<ServiceBloc, ServiceState>(
+      listenWhen: (_, current) => current is ServicePopularToggleFailure,
+      listener: (context, state) =>
+          AppSnackbar.error(context, (state as ServicePopularToggleFailure).message),
       builder: (context, state) {
         final services = state is ServiceSuccess ? state.services : null;
 
@@ -151,6 +155,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
           return ServiceListCard(
             service: service,
             onTap: () => context.push('/add-service', extra: service),
+            onPopularToggle: () => context.read<ServiceBloc>().add(
+              ServicePopularToggled(
+                serviceId: service.id,
+                isPopular: !service.isPopular,
+              ),
+            ),
           );
         },
       ),

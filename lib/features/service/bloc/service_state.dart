@@ -33,3 +33,18 @@ class ServiceFailure extends ServiceState {
   @override
   List<Object?> get props => [message];
 }
+
+/// A popular toggle failed. Extends [ServiceSuccess] with the unchanged list so
+/// every `is ServiceSuccess` check keeps drawing the catalogue; the screen
+/// shows [message] (the API's own wording) once.
+class ServicePopularToggleFailure extends ServiceSuccess {
+  final String message;
+
+  const ServicePopularToggleFailure({
+    required super.services,
+    required this.message,
+  });
+
+  @override
+  List<Object?> get props => [services, message];
+}

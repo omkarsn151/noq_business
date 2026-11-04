@@ -27,6 +27,7 @@ class ServiceRepository {
     String? subCategoryId,
     String? description,
     required bool isActive,
+    bool isPopular = false,
     required List<String> thumbnailIds,
     List<String> bannerIds = const [],
   }) async {
@@ -39,6 +40,7 @@ class ServiceRepository {
         'sub_category_id': subCategoryId,
         'description': description,
         'is_active': isActive,
+        'is_popular': isPopular,
         'thumbnail_ids': thumbnailIds,
         'banner_ids': bannerIds,
       },
@@ -53,6 +55,7 @@ class ServiceRepository {
     String? subCategoryId,
     String? description,
     required bool isActive,
+    required bool isPopular,
     required List<String> thumbnailIds,
     List<String> bannerIds = const [],
   }) async {
@@ -65,9 +68,20 @@ class ServiceRepository {
         'sub_category_id': subCategoryId,
         'description': description,
         'is_active': isActive,
+        'is_popular': isPopular,
         'thumbnail_ids': thumbnailIds,
         'banner_ids': bannerIds,
       },
     );
+  }
+
+  /// Returns the updated service so the caller redraws from the server - it
+  /// is the source of truth for is_popular / popular_rank.
+  Future<ServiceModel> setPopular(String id, bool isPopular) async {
+    final response = await _dioClient.patch(
+      '${ApiEndpoints.editService}/$id',
+      data: {'is_popular': isPopular},
+    );
+    return ServiceModel.fromJson(response.data['data'] as Map<String, dynamic>);
   }
 }

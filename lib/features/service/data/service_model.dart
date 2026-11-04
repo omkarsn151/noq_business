@@ -28,6 +28,11 @@ class ServiceModel {
   final String price;
   final String currencyCode;
   final bool isActive;
+  final bool isPopular;
+
+  /// Position in the shop's Popular Services row (1-5), null when not
+  /// popular. Can have gaps after a removal - sort by it, never renumber.
+  final int? popularRank;
   final ServiceImages images;
 
   const ServiceModel({
@@ -39,6 +44,8 @@ class ServiceModel {
     required this.price,
     required this.currencyCode,
     required this.isActive,
+    this.isPopular = false,
+    this.popularRank,
     this.images = const ServiceImages()
   });
 
@@ -52,6 +59,8 @@ class ServiceModel {
       price: json['price'] as String,
       currencyCode: json['currency_code'] as String,
       isActive: json['is_active'] as bool,
+      isPopular: json['is_popular'] as bool? ?? false,
+      popularRank: json['popular_rank'] as int?,
       images: ServiceImages.fromJson(json['images'] as Map<String, dynamic>?)
     );
   }

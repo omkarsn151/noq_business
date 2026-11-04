@@ -25,6 +25,7 @@ class AddServiceBloc extends Bloc<AddServiceEvent, AddServiceState> {
         subCategoryId: event.subCategoryId,
         description: event.description,
         isActive: event.isActive,
+        isPopular: event.isPopular,
         thumbnailIds: event.thumbnailIds,
         bannerIds: event.bannerIds,
       );
@@ -50,6 +51,7 @@ class AddServiceBloc extends Bloc<AddServiceEvent, AddServiceState> {
         subCategoryId: event.subCategoryId,
         description: event.description,
         isActive: event.isActive,
+        isPopular: event.isPopular,
         thumbnailIds: event.thumbnailIds,
         bannerIds: event.bannerIds,
       );

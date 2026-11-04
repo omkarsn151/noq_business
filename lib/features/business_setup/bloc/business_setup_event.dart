@@ -11,9 +11,14 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
   final String name;
   final String categoryId;
   final String addressLine;
+  final String? addressLine2;
   final String city;
   final String state;
   final String postalCode;
+  final String? countryCode;
+
+  /// Only set when the address came from a picked search suggestion.
+  final String? placeId;
   final String description;
   final String gstNumber;
   final List<String> documentIds;
@@ -23,9 +28,12 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
     required this.name,
     required this.categoryId,
     required this.addressLine,
+    this.addressLine2,
     required this.city,
     required this.state,
     required this.postalCode,
+    this.countryCode,
+    this.placeId,
     required this.description,
     required this.gstNumber,
     required this.documentIds,
@@ -37,9 +45,12 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
     name,
     categoryId,
     addressLine,
+    addressLine2,
     city,
     state,
     postalCode,
+    countryCode,
+    placeId,
     description,
     gstNumber,
     documentIds,

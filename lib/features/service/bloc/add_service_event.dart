@@ -14,6 +14,7 @@ class AddServiceSubmitted extends AddServiceEvent {
   final String? subCategoryId;
   final String? description;
   final bool isActive;
+  final bool isPopular;
   final List<String> thumbnailIds;
   final List<String> bannerIds;
 
@@ -24,6 +25,7 @@ class AddServiceSubmitted extends AddServiceEvent {
     this.subCategoryId,
     this.description,
     required this.isActive,
+    required this.isPopular,
     required this.thumbnailIds,
     this.bannerIds = const [],
   });
@@ -36,6 +38,7 @@ class AddServiceSubmitted extends AddServiceEvent {
     subCategoryId,
     description,
     isActive,
+    isPopular,
     thumbnailIds,
     bannerIds,
   ];
@@ -49,6 +52,7 @@ class EditServiceSubmitted extends AddServiceEvent {
   final String? subCategoryId;
   final String? description;
   final bool isActive;
+  final bool isPopular;
   final List<String> thumbnailIds;
   final List<String> bannerIds;
 
@@ -60,6 +64,7 @@ class EditServiceSubmitted extends AddServiceEvent {
     this.subCategoryId,
     this.description,
     required this.isActive,
+    required this.isPopular,
     required this.thumbnailIds,
     this.bannerIds = const [],
   });
@@ -73,6 +78,7 @@ class EditServiceSubmitted extends AddServiceEvent {
     subCategoryId,
     description,
     isActive,
+    isPopular,
     thumbnailIds,
     bannerIds,
   ];

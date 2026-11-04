@@ -13,6 +13,7 @@ import 'package:noq_business/core/common/pick_source_sheet.dart';
 import 'package:noq_business/core/services/file_picker_service.dart';
 import 'package:noq_business/core/services/image_picker_service.dart';
 import 'package:noq_business/core/services/upload_service.dart';
+import 'package:noq_business/features/address/presentation/widgets/address_search_sheet.dart';
 import 'package:noq_business/features/business/bloc/business_bloc.dart';
 import 'package:noq_business/features/business/bloc/business_event.dart';
 import 'package:noq_business/features/business/bloc/business_state.dart';
@@ -63,7 +64,9 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
 
   final _businessNameController = TextEditingController();
   final _categoryController = TextEditingController();
+  final _locationController = TextEditingController();
   final _addressController = TextEditingController();
+  final _addressLine2Controller = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
   final _postalCodeController = TextEditingController();
@@ -75,6 +78,12 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
   final _filePickerService = FilePickerService();
 
   CategoryModel? _selectedCategory;
+
+  String? _countryCode;
+
+  /// Set only while the address came from a picked search suggestion; sent
+  /// as `place_id` so the backend can pin the exact place.
+  String? _selectedPlaceId;
 
   var _licenseSlot = _UploadSlotState();
   var _idProofSlot = _UploadSlotState();
@@ -104,7 +113,10 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
       );
       _categoryController.text = details.categoryName;
       _descriptionController.text = details.description;
+      _locationController.text = business.locationAddress ?? '';
       _addressController.text = details.addressLine;
+      _addressLine2Controller.text = details.addressLine2 ?? '';
+      _countryCode = details.countryCode;
       _cityController.text = details.city;
       _stateController.text = details.state;
       _postalCodeController.text = details.postalCode;
@@ -144,7 +156,9 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
   void dispose() {
     _businessNameController.dispose();
     _categoryController.dispose();
+    _locationController.dispose();
     _addressController.dispose();
+    _addressLine2Controller.dispose();
     _cityController.dispose();
     _stateController.dispose();
     _postalCodeController.dispose();
@@ -164,6 +178,29 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
         _categoryController.text = category.name;
       });
     }
+  }
+
+  Future<void> _openAddressSearch() async {
+    final address = await AddressSearchSheet.show(context);
+    if (address == null || !mounted) return;
+    // Any component can be null; those boxes are left empty for the user.
+    setState(() {
+      _selectedPlaceId = address.placeId;
+      _countryCode = address.countryCode;
+      _locationController.text = address.formatted;
+      _addressController.text = address.addressLine ?? '';
+      _addressLine2Controller.text = address.addressLine2 ?? '';
+      _cityController.text = address.city ?? '';
+      _stateController.text = address.state ?? '';
+      _postalCodeController.text = address.postalCode ?? '';
+    });
+  }
+
+  void _clearPickedLocation() {
+    setState(() {
+      _selectedPlaceId = null;
+      _locationController.clear();
+    });
   }
 
   Future<void> _handleSlotPick({
@@ -354,14 +391,18 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
       );
       return;
     }
+    final addressLine2 = _addressLine2Controller.text.trim();
     context.read<BusinessSetupBloc>().add(
       BusinessSetupSubmitted(
         name: _businessNameController.text.trim(),
         categoryId: _selectedCategory!.id,
         addressLine: _addressController.text.trim(),
+        addressLine2: addressLine2.isEmpty ? null : addressLine2,
         city: _cityController.text.trim(),
         state: _stateController.text.trim(),
         postalCode: _postalCodeController.text.trim(),
+        countryCode: _countryCode,
+        placeId: _selectedPlaceId,
         description: _descriptionController.text.trim(),
         gstNumber: _gstNumberController.text.trim(),
         documentIds: [
@@ -460,11 +501,33 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
                         ),
                         SizedBox(height: 1.5.h),
                         AppTextField(
-                          labelText: 'Address',
+                          labelText: 'Location',
+                          hintText: 'Search your shop address',
+                          controller: _locationController,
+                          readOnly: true,
+                          maxLines: null,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _locationController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: _clearPickedLocation,
+                                ),
+                          onTap: _openAddressSearch,
+                        ),
+                        SizedBox(height: 1.5.h),
+                        AppTextField(
+                          labelText: 'Address Line 1',
                           hintText: 'Enter Address Line 1',
                           controller: _addressController,
                           validator: (value) =>
                               _requiredValidator(value, 'Address'),
+                        ),
+                        SizedBox(height: 1.5.h),
+                        AppTextField(
+                          labelText: 'Address Line 2',
+                          hintText: 'Enter Address Line 2 (optional)',
+                          controller: _addressLine2Controller,
                         ),
                         SizedBox(height: 1.5.h),
                         AppTextField(

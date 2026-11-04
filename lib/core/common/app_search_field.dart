@@ -13,6 +13,7 @@ class AppSearchField extends StatelessWidget {
   /// Called when the clear (x) button is tapped. Only shown when the field
   /// currently has text.
   final VoidCallback? onClear;
+  final bool autofocus;
 
   const AppSearchField({
     super.key,
@@ -20,6 +21,7 @@ class AppSearchField extends StatelessWidget {
     this.hintText,
     this.onChanged,
     this.onClear,
+    this.autofocus = false,
   });
 
   @override
@@ -32,6 +34,7 @@ class AppSearchField extends StatelessWidget {
 
     return TextField(
       controller: controller,
+      autofocus: autofocus,
       onChanged: onChanged,
       style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary),
       decoration: InputDecoration(

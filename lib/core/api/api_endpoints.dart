@@ -25,6 +25,12 @@ class ApiEndpoints {
 
   static const String cancelReview = "v1/business/cancel-review";
 
+  //====================Address====================
+
+  static const String addressSuggestions = "v1/business/address/suggestions";
+
+  static const String addressDetails = "v1/business/address/details";
+
   //====================Categories====================
 
   static const String getCategories = "v1/categories";

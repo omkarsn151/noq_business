@@ -8,11 +8,19 @@ import 'package:noq_business/features/service/data/service_model.dart';
 /// and price, and an active/hidden pill. The horizontal-strip [ServiceTile] is
 /// fixed-width, so this is its list-shaped sibling. Deleting a service happens
 /// from the Add/Edit screen (tap the card to get there), not from this row.
+/// The star marks the service as popular; it is disabled for hidden services,
+/// which the server refuses to feature.
 class ServiceListCard extends StatelessWidget {
   final ServiceModel service;
   final VoidCallback? onTap;
+  final VoidCallback? onPopularToggle;
 
-  const ServiceListCard({super.key, required this.service, this.onTap});
+  const ServiceListCard({
+    super.key,
+    required this.service,
+    this.onTap,
+    this.onPopularToggle,
+  });
 
   String? get _thumbnailUrl {
     if (service.images.thumbnails.isEmpty) return null;
@@ -98,7 +106,21 @@ class ServiceListCard extends StatelessWidget {
               ),
             ),
             SizedBox(width: 2.w),
-            _StatusPill(isActive: service.isActive),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _StatusPill(isActive: service.isActive),
+                if (service.isPopular) ...[
+                  SizedBox(height: 0.6.h),
+                  const _PopularPill(),
+                ],
+              ],
+            ),
+            if (onPopularToggle != null)
+              _PopularStar(
+                isPopular: service.isPopular,
+                onPressed: service.isActive ? onPopularToggle : null,
+              ),
           ],
         ),
       ),
@@ -167,6 +189,52 @@ class _StatusPill extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: isActive ? AppColors.success : AppColors.textSecondary,
         ),
+      ),
+    );
+  }
+}
+
+class _PopularPill extends StatelessWidget {
+  const _PopularPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.4.h),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(4.w),
+      ),
+      child: Text(
+        'Popular',
+        style: TextStyle(
+          fontSize: 11.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
+    );
+  }
+}
+
+class _PopularStar extends StatelessWidget {
+  final bool isPopular;
+  final VoidCallback? onPressed;
+
+  const _PopularStar({required this.isPopular, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      visualDensity: VisualDensity.compact,
+      tooltip: onPressed == null
+          ? 'Only visible services can be popular'
+          : (isPopular ? 'Remove from popular' : 'Mark as popular'),
+      icon: Icon(
+        isPopular ? Icons.star_rounded : Icons.star_outline_rounded,
+        size: 20.sp,
+        color: isPopular ? AppColors.primary : AppColors.textSecondary,
       ),
     );
   }

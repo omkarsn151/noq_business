@@ -54,7 +54,6 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
     ('None', 0),
     ('5m', 5),
     ('10m', 10),
-    ('15m', 15),
   ];
   int? selectedBufferTime;
 

@@ -62,6 +62,11 @@ class AddServiceScreen extends StatefulWidget {
 class _AddServiceScreenState extends State<AddServiceScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool isServiceActive = false;
+  bool _isPopular = false;
+
+  /// Set when hiding the service switched popular off, so the owner is told
+  /// it will leave their popular services.
+  bool _popularClearedByHide = false;
   final TextEditingController serviceNameController = TextEditingController();
   final _subCategoryController = TextEditingController();
   final TextEditingController durationController = TextEditingController();
@@ -106,6 +111,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
       priceController.text = service.price;
       descriptionController.text = service.description ?? '';
       isServiceActive = service.isActive;
+      _isPopular = service.isPopular;
       _initialSubCategoryId = service.subCategoryId;
       if (service.subCategoryId != null) {
         context.read<CategoriesBloc>().add(const SubCategoriesRequested());
@@ -314,6 +320,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
           subCategoryId: subCategoryId,
           description: description,
           isActive: isServiceActive,
+          isPopular: _isPopular,
           thumbnailIds: thumbnailIds,
           bannerIds: bannerIds,
         ),
@@ -327,6 +334,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
           subCategoryId: subCategoryId,
           description: description,
           isActive: isServiceActive,
+          isPopular: _isPopular,
           thumbnailIds: thumbnailIds,
           bannerIds: bannerIds,
         ),
@@ -423,11 +431,45 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                       Switch(
                         value: isServiceActive,
                         onChanged: (value) {
-                          setState(() => isServiceActive = value);
+                          setState(() {
+                            isServiceActive = value;
+                            // The server refuses a hidden popular service.
+                            if (!value && _isPopular) {
+                              _isPopular = false;
+                              _popularClearedByHide = true;
+                            } else if (value) {
+                              _popularClearedByHide = false;
+                            }
+                          });
                         },
                       ),
                     ],
                   ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Mark as Popular',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      Switch(
+                        value: _isPopular,
+                        onChanged: isServiceActive
+                            ? (value) => setState(() => _isPopular = value)
+                            : null,
+                      ),
+                    ],
+                  ),
+                  if (!isServiceActive)
+                    Text(
+                      _popularClearedByHide
+                          ? 'This will be removed from your popular services.'
+                          : 'Only visible services can be popular.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
 
                   SizedBox(height: 1.5.h),
 

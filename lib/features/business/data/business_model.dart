@@ -36,9 +36,11 @@ class BusinessDetailsModel {
   final String categoryName;
   final String description;
   final String addressLine;
+  final String? addressLine2;
   final String city;
   final String state;
   final String postalCode;
+  final String? countryCode;
   final String gstNumber;
 
   const BusinessDetailsModel({
@@ -47,9 +49,11 @@ class BusinessDetailsModel {
     required this.categoryName,
     required this.description,
     required this.addressLine,
+    this.addressLine2,
     required this.city,
     required this.state,
     required this.postalCode,
+    this.countryCode,
     required this.gstNumber,
   });
 
@@ -59,10 +63,12 @@ class BusinessDetailsModel {
       categoryId: json['category_id'] as String,
       categoryName: json['category_name'] as String,
       description: json['description'] as String,
-      addressLine: json['address_line'] as String,
-      city: json['city'] as String,
-      state: json['state'] as String,
-      postalCode: json['postal_code'] as String,
+      addressLine: json['address_line'] as String? ?? '',
+      addressLine2: json['address_line_2'] as String?,
+      city: json['city'] as String? ?? '',
+      state: json['state'] as String? ?? '',
+      postalCode: json['postal_code'] as String? ?? '',
+      countryCode: json['country_code'] as String?,
       gstNumber: json['gst_number'] as String,
     );
   }
@@ -110,11 +116,16 @@ class BusinessModel {
   final List<BusinessDocumentModel> documents;
   final BusinessMediaModel? media;
 
+  /// The one-line joined address from the `location` block; null when the
+  /// shop has never saved an address.
+  final String? locationAddress;
+
   const BusinessModel({
     required this.id,
     required this.business,
     required this.documents,
     this.media,
+    this.locationAddress,
   });
 
   factory BusinessModel.fromJson(Map<String, dynamic> json) {
@@ -129,6 +140,8 @@ class BusinessModel {
       media: json['media'] != null
           ? BusinessMediaModel.fromJson(json['media'] as Map<String, dynamic>)
           : null,
+      locationAddress:
+          (json['location'] as Map<String, dynamic>?)?['address'] as String?,
     );
   }
 }

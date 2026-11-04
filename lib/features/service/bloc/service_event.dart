@@ -19,3 +19,16 @@ class ServiceDeleteRequested extends ServiceEvent {
   @override
   List<Object?> get props => [serviceId];
 }
+
+class ServicePopularToggled extends ServiceEvent {
+  final String serviceId;
+  final bool isPopular;
+
+  const ServicePopularToggled({
+    required this.serviceId,
+    required this.isPopular,
+  });
+
+  @override
+  List<Object?> get props => [serviceId, isPopular];
+}
