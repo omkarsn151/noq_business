@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 import 'package:noq_business/core/common/app_text_field.dart';
+import 'package:noq_business/core/common/info_label.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 import 'package:noq_business/features/business_setup/data/business_hour_model.dart';
+import 'package:noq_business/features/business_setup/presentation/operation_field_info.dart';
 
 class BusinessHoursSection extends StatelessWidget {
   const BusinessHoursSection({
@@ -70,7 +72,11 @@ class BusinessHoursSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _RequiredLabel(text: 'Working Days'),
+        const InfoLabel(
+          text: 'Working Days',
+          info: OperationFieldInfo.workingDays,
+          isRequired: true,
+        ),
         SizedBox(height: 1.h),
         Wrap(
           spacing: 2.w,
@@ -85,7 +91,11 @@ class BusinessHoursSection extends StatelessWidget {
           ],
         ),
         SizedBox(height: 2.h),
-        const _RequiredLabel(text: 'Working Hours'),
+        const InfoLabel(
+          text: 'Working Hours',
+          info: OperationFieldInfo.workingHours,
+          isRequired: true,
+        ),
         SizedBox(height: 1.h),
         Row(
           children: [
@@ -166,29 +176,6 @@ class BusinessHoursSection extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _RequiredLabel extends StatelessWidget {
-  const _RequiredLabel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text.rich(
-      TextSpan(
-        text: text,
-        style: theme.textTheme.labelLarge,
-        children: [
-          TextSpan(
-            text: ' *',
-            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.error),
-          ),
-        ],
-      ),
     );
   }
 }

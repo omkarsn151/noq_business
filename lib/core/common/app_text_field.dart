@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
+import 'package:noq_business/core/common/info_label.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 
 class AppTextField extends StatelessWidget {
@@ -8,6 +9,9 @@ class AppTextField extends StatelessWidget {
   final String? initialValue;
   final String? hintText;
   final String? labelText;
+
+  /// When set, an info icon next to [labelText] explains the field.
+  final FieldInfo? labelInfo;
   final String? helperText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
@@ -35,6 +39,7 @@ class AppTextField extends StatelessWidget {
     this.initialValue,
     this.hintText,
     this.labelText,
+    this.labelInfo,
     this.helperText,
     this.prefixIcon,
     this.suffixIcon,
@@ -61,7 +66,10 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText != null) ...[
-          Text(labelText!, style: Theme.of(context).textTheme.labelLarge),
+          if (labelInfo != null)
+            InfoLabel(text: labelText!, info: labelInfo!)
+          else
+            Text(labelText!, style: Theme.of(context).textTheme.labelLarge),
           // const SizedBox(height: 2),
         ],
         TextFormField(

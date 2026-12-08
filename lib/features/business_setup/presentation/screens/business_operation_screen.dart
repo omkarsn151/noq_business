@@ -8,11 +8,13 @@ import 'package:noq_business/core/common/app_appbar.dart';
 import 'package:noq_business/core/common/app_button.dart';
 import 'package:noq_business/core/common/app_snackbar.dart';
 import 'package:noq_business/core/common/app_text_field.dart';
+import 'package:noq_business/core/common/info_label.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 import 'package:noq_business/features/business_setup/bloc/submit_review_bloc.dart';
 import 'package:noq_business/features/business_setup/bloc/submit_review_event.dart';
 import 'package:noq_business/features/business_setup/bloc/submit_review_state.dart';
 import 'package:noq_business/features/business_setup/data/business_hour_model.dart';
+import 'package:noq_business/features/business_setup/presentation/operation_field_info.dart';
 import 'package:noq_business/features/business_setup/presentation/widgets/business_hours_section.dart';
 import 'package:noq_business/features/business_setup/presentation/widgets/option_grid.dart';
 import 'package:noq_business/features/business_setup/presentation/widgets/option_row.dart';
@@ -264,9 +266,9 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                         },
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        'Set Approval Mode',
-                        style: Theme.of(context).textTheme.labelLarge,
+                      const InfoLabel(
+                        text: 'Set Approval Mode',
+                        info: OperationFieldInfo.approvalMode,
                       ),
                       SizedBox(height: 0.25.h),
                       Container(
@@ -301,6 +303,7 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                       SizedBox(height: 2.h),
                       AppTextField(
                         labelText: 'Booking Limit',
+                        labelInfo: OperationFieldInfo.bookingLimit,
                         hintText: 'Booking Limit per slot',
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -311,9 +314,9 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                             _requiredValidator(value, 'Booking Limit'),
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        'Booking Block Time',
-                        style: Theme.of(context).textTheme.labelLarge,
+                      const InfoLabel(
+                        text: 'Booking Block Time',
+                        info: OperationFieldInfo.bookingBlockTime,
                       ),
                       SizedBox(height: 0.25.h),
                       OptionRow(
@@ -324,9 +327,9 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                         },
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        'Buffer Time',
-                        style: Theme.of(context).textTheme.labelLarge,
+                      const InfoLabel(
+                        text: 'Buffer Time',
+                        info: OperationFieldInfo.bufferTime,
                       ),
                       SizedBox(height: 0.25.h),
                       OptionRow(
@@ -337,9 +340,9 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                         },
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        'Booking Window',
-                        style: Theme.of(context).textTheme.labelLarge,
+                      const InfoLabel(
+                        text: 'Booking Window',
+                        info: OperationFieldInfo.bookingWindow,
                       ),
                       SizedBox(height: 0.25.h),
                       OptionGrid(
@@ -352,6 +355,7 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                       SizedBox(height: 2.h),
                       AppTextField(
                         labelText: 'Cancellation Cutoff Hours',
+                        labelInfo: OperationFieldInfo.cancellationCutoffHours,
                         hintText: 'Specify Cutoff hours',
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -366,6 +370,7 @@ class _BusinessOperationScreenState extends State<BusinessOperationScreen> {
                       SizedBox(height: 2.h),
                       AppTextField(
                         labelText: 'Cancellation Fee Percent',
+                        labelInfo: OperationFieldInfo.cancellationFeePercent,
                         hintText: 'Enter Cancellation %',
                         keyboardType: TextInputType.number,
                         inputFormatters: [
