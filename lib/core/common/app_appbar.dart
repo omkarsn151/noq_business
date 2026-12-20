@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 
 import '../utils/app_colors.dart';
@@ -46,8 +47,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                     size: 18.sp,
                     color: AppColors.primary,
                   ),
-                  onPressed:
-                      onLeadingPressed ?? () => Navigator.of(context).pop(),
+                  onPressed: onLeadingPressed ?? () => _goBack(context),
                 ),
               ),
             ),
@@ -75,6 +75,17 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: actions,
     );
+  }
+
+  /// Pops when there is somewhere to go back to. A screen opened from a notification
+  /// on a cold start can be alone on the stack; then back goes to the dashboard.
+  static void _goBack(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      GoRouter.of(context).go('/dashboard');
+    }
   }
 
   @override

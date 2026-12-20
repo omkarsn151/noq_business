@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:noq_business/core/common/app_appbar.dart';
@@ -121,7 +122,22 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
     }
 
     if (state is BookingDetailsFailure) {
-      return _DetailsMessage(message: state.message, onRetry: _load);
+      if (state.isNotFound) {
+        // Gone (e.g. opened from an old notification): retrying can't help, offer a way back.
+        return _DetailsMessage(
+          message: 'This booking is no longer available.',
+          actionLabel: 'Back',
+          onAction: () {
+            final navigator = Navigator.of(context);
+            if (navigator.canPop()) {
+              navigator.pop();
+            } else {
+              context.go('/dashboard');
+            }
+          },
+        );
+      }
+      return _DetailsMessage(message: state.message, onAction: _load);
     }
 
     final details = (state as BookingDetailsSuccess).details;
@@ -977,9 +993,14 @@ class _FilledAction extends StatelessWidget {
 
 class _DetailsMessage extends StatelessWidget {
   final String message;
-  final VoidCallback onRetry;
+  final String actionLabel;
+  final VoidCallback onAction;
 
-  const _DetailsMessage({required this.message, required this.onRetry});
+  const _DetailsMessage({
+    required this.message,
+    required this.onAction,
+    this.actionLabel = 'Retry',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -997,7 +1018,7 @@ class _DetailsMessage extends StatelessWidget {
               ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             SizedBox(height: 1.5.h),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onAction, child: Text(actionLabel)),
           ],
         ),
       ),

@@ -28,6 +28,7 @@ import 'package:noq_business/features/staff/data/staff_model.dart';
 import 'package:noq_business/features/staff/presentation/screens/add_staff_screen.dart';
 import 'package:noq_business/features/staff/presentation/screens/staff_details_screen.dart';
 import 'package:noq_business/features/staff/presentation/screens/staff_list_screen.dart';
+import 'package:noq_business/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:noq_business/features/insights/presentation/screens/insights_screen.dart';
 import 'package:noq_business/features/tnc/tnc_screen.dart';
 import 'package:noq_business/features/walkin/presentation/screens/walkin_screen.dart';
@@ -129,6 +130,11 @@ class AppRouter {
         path: '/ratings',
         builder: (context, state) =>
             RatingsAndReviewsScreen(summary: state.extra as OverviewRating?),
+      ),
+      // Uses the app-wide NotificationsBloc / UnreadBadgeCubit from lib/app.dart.
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/bookings/:id',

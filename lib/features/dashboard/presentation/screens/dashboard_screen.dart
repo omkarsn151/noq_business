@@ -16,6 +16,7 @@ import 'package:noq_business/features/dashboard/presentation/widgets/dashboard_s
 import 'package:noq_business/features/dashboard/presentation/widgets/revenue_card.dart';
 import 'package:noq_business/features/dashboard/presentation/widgets/stat_strip_card.dart';
 import 'package:noq_business/features/dashboard/presentation/widgets/todays_booking_card.dart';
+import 'package:noq_business/features/notifications/bloc/unread_badge_cubit.dart';
 import 'package:noq_business/features/staff/presentation/widgets/staff_tile.dart';
 
 /// 'Good Morning' / 'Good Afternoon' / 'Good Evening'
@@ -57,9 +58,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
             // Blank until the payload lands, so the bar does not jump.
             title: dashboard?.header.businessName ?? '',
             actions: [
-              CircleIconButton(
-                icon: Icons.notifications_none_rounded,
-                onTap: () {},
+              BlocBuilder<UnreadBadgeCubit, int>(
+                builder: (context, unread) => CircleIconButton(
+                  icon: Icons.notifications_none_rounded,
+                  badgeCount: unread,
+                  onTap: () async {
+                    await context.push('/notifications');
+                    // Re-read on return: the server is always right.
+                    if (context.mounted) {
+                      context.read<UnreadBadgeCubit>().refresh();
+                    }
+                  },
+                ),
               ),
               SizedBox(width: 2.5.w),
               CircleIconButton(

@@ -17,6 +17,26 @@ class ApiEndpoints {
   //update-name
   static const String updateName = "v1/auth/profile";
 
+  //logout (shared auth endpoint for the Business app; 204, empty body)
+  static const String logout = "v1/auth/logout";
+
+  //====================Notifications====================
+
+  //register this device for push (POST, 201). Logout removes it, not a DELETE here.
+  static const String notificationDevices = "v1/business/notifications/devices";
+
+  //feed (GET, paginated; meta carries unread_count)
+  static const String notifications = "v1/business/notifications";
+
+  //badge count
+  static const String notificationsUnreadCount = "v1/business/notifications/unread-count";
+
+  //mark every notification read
+  static const String notificationsReadAll = "v1/business/notifications/read-all";
+
+  //mark one read (PATCH, no body)
+  static String notificationRead(String id) => "v1/business/notifications/$id/read";
+
   //====================BusinessSetup====================
 
   static const String createBusinesses = "v1/business/profile";

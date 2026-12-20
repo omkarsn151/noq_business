@@ -8,16 +8,31 @@ class CircleIconButton extends StatelessWidget {
   final Color iconColor;
   final VoidCallback? onTap;
 
+  /// A red count on the top-right corner; hidden when 0. Shows "99+" above 99.
+  final int badgeCount;
+
   const CircleIconButton({
     super.key,
     required this.icon,
     this.backgroundColor = AppColors.textfieldFilledColor,
     this.iconColor = AppColors.textPrimary,
     this.onTap,
+    this.badgeCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final button = _button();
+    if (badgeCount <= 0) return button;
+    return Badge(
+      label: Text(badgeCount > 99 ? '99+' : '$badgeCount'),
+      backgroundColor: AppColors.live,
+      textColor: AppColors.background,
+      child: button,
+    );
+  }
+
+  Widget _button() {
     return InkWell(
       onTap: onTap,
       customBorder: const CircleBorder(),

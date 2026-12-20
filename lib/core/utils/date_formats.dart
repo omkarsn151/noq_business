@@ -98,3 +98,23 @@ String formatRelativeDate(DateTime? date) {
     _ => dayMonth,
   };
 }
+
+/// Feed timestamps: 'just now' / '5m ago' / '3h ago' / 'Yesterday' / '23 Jun' /
+/// '23 Jun 2025' (another year). Computed on the device in local time, because the
+/// label changes while a screen is open.
+String formatTimeAgo(DateTime date, {DateTime? now}) {
+  final current = (now ?? DateTime.now()).toLocal();
+  final local = date.toLocal();
+  final age = current.difference(local);
+
+  if (age.inMinutes < 1) return 'just now';
+  if (age.inMinutes < 60) return '${age.inMinutes}m ago';
+  if (age.inHours < 24) return '${age.inHours}h ago';
+
+  final today = DateTime(current.year, current.month, current.day);
+  final day = DateTime(local.year, local.month, local.day);
+  if (today.difference(day).inDays == 1) return 'Yesterday';
+
+  final dayMonth = '${local.day} ${monthNames[local.month - 1]}';
+  return local.year == current.year ? dayMonth : '$dayMonth ${local.year}';
+}

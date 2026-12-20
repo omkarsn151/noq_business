@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:noq_business/core/common/app_appbar.dart';
 import 'package:noq_business/core/common/app_snackbar.dart';
@@ -50,10 +49,8 @@ class _RatingsAndReviewsScreenState extends State<RatingsAndReviewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppBar(
-        title: 'Ratings & Reviews',
-        onLeadingPressed: () => context.pop(),
-      ),
+      // Default back: pops, or goes to the dashboard when opened from a notification.
+      appBar: AppAppBar(title: 'Ratings & Reviews'),
       body: SafeArea(
         child: BlocConsumer<RatingsBloc, RatingsState>(
           listenWhen: (prev, curr) =>

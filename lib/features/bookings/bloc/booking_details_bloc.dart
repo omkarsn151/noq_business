@@ -21,7 +21,7 @@ class BookingDetailsBloc
       final details = await _repository.getBookingDetails(event.bookingId);
       emit(BookingDetailsSuccess(details: details));
     } on ApiException catch (e) {
-      emit(BookingDetailsFailure(message: e.message));
+      emit(BookingDetailsFailure(message: e.message, isNotFound: e.statusCode == 404));
     } catch (e) {
       emit(BookingDetailsFailure(message: e.toString()));
     }

@@ -28,8 +28,12 @@ class BookingDetailsSuccess extends BookingDetailsState {
 class BookingDetailsFailure extends BookingDetailsState {
   final String message;
 
-  const BookingDetailsFailure({required this.message});
+  /// The booking no longer exists (404), e.g. opened from an old notification.
+  /// Retrying is pointless; the screen offers a way back instead.
+  final bool isNotFound;
+
+  const BookingDetailsFailure({required this.message, this.isNotFound = false});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, isNotFound];
 }

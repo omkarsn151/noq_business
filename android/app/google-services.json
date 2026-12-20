@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "675516235130",
+    "project_id": "noq-demo-e865d",
+    "storage_bucket": "noq-demo-e865d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:675516235130:android:03ff18171a561e9a06eac3",
+        "android_client_info": {
+          "package_name": "com.example.noq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPeg-iOdG-IKNRjlvxW8j1NW_0DX77caQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:675516235130:android:a0952ee6316a55d906eac3",
+        "android_client_info": {
+          "package_name": "com.example.noq_business"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPeg-iOdG-IKNRjlvxW8j1NW_0DX77caQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

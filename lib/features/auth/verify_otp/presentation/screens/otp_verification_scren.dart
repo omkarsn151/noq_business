@@ -8,6 +8,8 @@ import 'package:noq_business/core/common/app_appbar.dart';
 import 'package:noq_business/core/common/app_button.dart';
 import 'package:noq_business/core/common/app_snackbar.dart';
 import 'package:noq_business/core/enums/business_status.dart';
+import 'package:noq_business/core/services/notifications/notification_opt_in.dart';
+import 'package:noq_business/core/services/notifications/push_message_handler.dart';
 import 'package:noq_business/features/auth/request_otp/bloc/request_otp_bloc.dart';
 import 'package:noq_business/features/auth/request_otp/bloc/request_otp_event.dart';
 import 'package:noq_business/features/auth/request_otp/bloc/request_otp_state.dart';
@@ -91,8 +93,22 @@ class _OtpVerificationScrenState extends State<OtpVerificationScren> {
       body: MultiBlocListener(
         listeners: [
           BlocListener<VerifyOtpBloc, VerifyOtpState>(
-            listener: (context, state) {
+            listener: (context, state) async {
               if (state is VerifyOtpSuccess) {
+                // A suspended shop stays on this screen; don't ask about notifications.
+                if (state.businessStatus == BusinessStatus.suspended) {
+                  AppSnackbar.error(
+                    context,
+                    'Your business account has been suspended.',
+                  );
+                  return;
+                }
+
+                // Ask for notification permission (once per install) and register this
+                // device, then navigate. Never throws, so navigation always follows.
+                await maybeAskAfterLogin(context);
+                if (!context.mounted) return;
+
                 if (state.fullName == null) {
                   context.go('/register');
                 } else if (state.businessStatus == null) {
@@ -107,12 +123,12 @@ class _OtpVerificationScrenState extends State<OtpVerificationScren> {
                     case BusinessStatus.rejected:
                       context.go('/review-status');
                     case BusinessStatus.suspended:
-                      AppSnackbar.error(
-                        context,
-                        'Your business account has been suspended.',
-                      );
+                      break; // handled above
                   }
                 }
+
+                // A notification tapped while logged out opens now, after login.
+                PushMessageHandler().consumePendingTapAfterFrame();
               } else if (state is VerifyOtpFailure) {
                 AppSnackbar.error(context, state.message);
               }

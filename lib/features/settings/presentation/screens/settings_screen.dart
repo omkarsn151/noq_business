@@ -48,6 +48,12 @@ class SettingsScreen extends StatelessWidget {
               _SettingsGroup(
                 children: [
                   SettingsTile(
+                    icon: Icons.notifications_none_rounded,
+                    title: 'Notifications',
+                    subtitle: 'Booking alerts and shop updates',
+                    onTap: () => context.push('/notifications'),
+                  ),
+                  SettingsTile(
                     icon: Icons.local_offer_outlined,
                     title: 'Promotions',
                     subtitle: 'Create and manage offers',
