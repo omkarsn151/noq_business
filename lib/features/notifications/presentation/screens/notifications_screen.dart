@@ -36,66 +36,42 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _refresh() => context.read<NotificationsBloc>().add(const NotificationsRefreshRequested());
 
-  void _onTap(NotificationModel notification) {
-    context.read<NotificationsBloc>().add(NotificationMarkReadRequested(notification.id));
-    openNotificationLink(notification.link);
-  }
+  void _onTap(NotificationModel notification) => openNotificationLink(notification.link);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppBar(title: 'Notifications', actions: const [_MarkAllReadButton()]),
+      appBar: const AppAppBar(title: 'Notifications'),
       body: SafeArea(
-        child: BlocConsumer<NotificationsBloc, NotificationsState>(
-          // Errors while rows are on screen (refresh or next page) are a snackbar, not a page.
+        child: BlocListener<NotificationsBloc, NotificationsState>(
+          // Viewing the feed marks it read on the server when new rows land and the
+          // server still counts unread ones. The rows on screen are left as they are.
           listenWhen: (previous, current) =>
-              current.errorMessage.isNotEmpty &&
-              current.errorMessage != previous.errorMessage &&
-              current.items.isNotEmpty,
-          listener: (context, state) => AppSnackbar.error(context, state.errorMessage),
-          builder: (context, state) {
-            switch (state.status) {
-              case NotificationsStatus.initial:
-              case NotificationsStatus.loading:
-                return const NotificationsLoadingWidget();
-              case NotificationsStatus.failure:
-                return _NotificationsMessage(message: state.errorMessage, onRetry: _refresh);
-              case NotificationsStatus.success:
-                if (state.items.isEmpty) return _NotificationsEmpty(onRefresh: _refresh);
-                return _NotificationsList(state: state, onRefresh: _refresh, onTap: _onTap);
-            }
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _MarkAllReadButton extends StatelessWidget {
-  const _MarkAllReadButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final badge = context.watch<UnreadBadgeCubit>().state;
-    final hasUnreadRow = context.select<NotificationsBloc, bool>(
-      (bloc) => bloc.state.items.any((n) => !n.isRead),
-    );
-    final enabled = badge > 0 || hasUnreadRow;
-
-    return Padding(
-      padding: EdgeInsets.only(right: 2.w),
-      child: TextButton(
-        onPressed: enabled
-            ? () => context
-                .read<NotificationsBloc>()
-                .add(const NotificationsMarkAllReadRequested())
-            : null,
-        child: Text(
-          'Mark all read',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: enabled ? AppColors.primary : AppColors.border,
-                fontWeight: FontWeight.w600,
-              ),
+              current.status == NotificationsStatus.success &&
+              current.items != previous.items &&
+              context.read<UnreadBadgeCubit>().state > 0,
+          listener: (context, state) =>
+              context.read<NotificationsBloc>().add(const NotificationsMarkAllReadRequested()),
+          child: BlocConsumer<NotificationsBloc, NotificationsState>(
+            // Errors while rows are on screen (refresh or next page) are a snackbar, not a page.
+            listenWhen: (previous, current) =>
+                current.errorMessage.isNotEmpty &&
+                current.errorMessage != previous.errorMessage &&
+                current.items.isNotEmpty,
+            listener: (context, state) => AppSnackbar.error(context, state.errorMessage),
+            builder: (context, state) {
+              switch (state.status) {
+                case NotificationsStatus.initial:
+                case NotificationsStatus.loading:
+                  return const NotificationsLoadingWidget();
+                case NotificationsStatus.failure:
+                  return _NotificationsMessage(message: state.errorMessage, onRetry: _refresh);
+                case NotificationsStatus.success:
+                  if (state.items.isEmpty) return _NotificationsEmpty(onRefresh: _refresh);
+                  return _NotificationsList(state: state, onRefresh: _refresh, onTap: _onTap);
+              }
+            },
+          ),
         ),
       ),
     );
@@ -168,10 +144,7 @@ class _NotificationsList extends StatelessWidget {
             final notification = entry as NotificationModel;
             return Padding(
               padding: EdgeInsets.only(bottom: 1.5.h),
-              child: NotificationTile(
-                notification: notification,
-                onTap: () => onTap(notification),
-              ),
+              child: NotificationTile(notification: notification, onTap: () => onTap(notification)),
             );
           },
         ),
@@ -192,9 +165,9 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -341,10 +314,9 @@ class _NotificationsMessage extends StatelessWidget {
             child: Text(
               message.isEmpty ? 'Could not load notifications.' : message,
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           SizedBox(height: 1.5.h),
@@ -361,9 +333,9 @@ class _NotificationsMessage extends StatelessWidget {
                 child: Text(
                   'Retry',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),

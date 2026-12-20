@@ -34,9 +34,6 @@ class ApiEndpoints {
   //mark every notification read
   static const String notificationsReadAll = "v1/business/notifications/read-all";
 
-  //mark one read (PATCH, no body)
-  static String notificationRead(String id) => "v1/business/notifications/$id/read";
-
   //====================BusinessSetup====================
 
   static const String createBusinesses = "v1/business/profile";

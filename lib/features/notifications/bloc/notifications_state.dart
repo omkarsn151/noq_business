@@ -16,9 +16,6 @@ class NotificationsState extends Equatable {
   /// True while the next page is being appended.
   final bool isLoadingMore;
 
-  /// True while page 1 is reloaded with rows already on screen.
-  final bool isRefreshing;
-
   /// The last error, for display. Empty when there is none.
   final String errorMessage;
 
@@ -28,7 +25,6 @@ class NotificationsState extends Equatable {
     this.page = 1,
     this.hasMore = false,
     this.isLoadingMore = false,
-    this.isRefreshing = false,
     this.errorMessage = '',
   });
 
@@ -41,7 +37,6 @@ class NotificationsState extends Equatable {
     int? page,
     bool? hasMore,
     bool? isLoadingMore,
-    bool? isRefreshing,
     String? errorMessage,
   }) {
     return NotificationsState(
@@ -50,12 +45,11 @@ class NotificationsState extends Equatable {
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      isRefreshing: isRefreshing ?? this.isRefreshing,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 
   @override
   List<Object?> get props =>
-      [status, items, page, hasMore, isLoadingMore, isRefreshing, errorMessage];
+      [status, items, page, hasMore, isLoadingMore, errorMessage];
 }

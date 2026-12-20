@@ -11,8 +11,6 @@ import 'package:noq_business/features/notifications/repository/notifications_rep
 /// The in-app notification feed. App-wide, so a push can refresh it while the screen is open
 /// and logout can reset it.
 class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
-  static const _notFoundCode = 'NOTIFICATION_NOT_FOUND';
-
   final NotificationsRepository _repository;
   final UnreadBadgeCubit _badge;
 
@@ -25,19 +23,13 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsRefreshRequested>((_, emit) => _loadFirstPage(emit));
     on<NotificationsPushReceived>(_onPushReceived);
     on<NotificationsNextPageRequested>(_onNextPage);
-    on<NotificationMarkReadRequested>(_onMarkRead);
     on<NotificationsMarkAllReadRequested>(_onMarkAllRead);
     on<NotificationsReset>(_onReset);
   }
 
   Future<void> _loadFirstPage(Emitter<NotificationsState> emit) async {
     final generation = ++_generation;
-    // Shimmer only when there is nothing on screen; otherwise keep the list while reloading.
-    if (state.items.isEmpty) {
-      emit(state.copyWith(status: NotificationsStatus.loading, errorMessage: ''));
-    } else {
-      emit(state.copyWith(isRefreshing: true, errorMessage: ''));
-    }
+    emit(state.copyWith(status: NotificationsStatus.loading, errorMessage: ''));
 
     try {
       final page = await _repository.fetch();
@@ -50,7 +42,6 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
         state.copyWith(
           // With rows already on screen, keep showing them and only surface the message.
           status: state.items.isEmpty ? NotificationsStatus.failure : NotificationsStatus.success,
-          isRefreshing: false,
           errorMessage: _messageOf(e),
         ),
       );
@@ -105,50 +96,15 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     }
   }
 
-  Future<void> _onMarkRead(
-    NotificationMarkReadRequested event,
-    Emitter<NotificationsState> emit,
-  ) async {
-    // Optimistic: clear the dot first, the server call follows.
-    final index = state.items.indexWhere((n) => n.id == event.id);
-    if (index != -1 && !state.items[index].isRead) {
-      final items = [...state.items];
-      items[index] = items[index].copyWith(isRead: true, readAt: DateTime.now().toUtc());
-      emit(state.copyWith(items: items));
-    }
-
-    try {
-      final result = await _repository.markRead(event.id);
-      _badge.set(result.unreadCount);
-    } on ApiException catch (e) {
-      if (e.code == _notFoundCode) {
-        // Not in this feed any more: drop it and reload so the list and badge are right.
-        emit(state.copyWith(items: state.items.where((n) => n.id != event.id).toList()));
-        if (state.status == NotificationsStatus.success) {
-          add(const NotificationsRefreshRequested());
-        }
-      }
-      // Any other failure: the row stays read locally; the next refresh corrects it.
-    } catch (e) {
-      debugPrint('Mark read skipped: $e');
-    }
-  }
-
   Future<void> _onMarkAllRead(
     NotificationsMarkAllReadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
+    // Background call: the rows keep their unread dots so the owner can still see
+    // what is new; only the bell count (shown elsewhere) is updated.
     try {
       // `marked: 0` (everything already read) is a normal success.
       final result = await _repository.markAllRead();
-      final now = DateTime.now().toUtc();
-      emit(
-        state.copyWith(
-          items: state.items
-              .map((n) => n.isRead ? n : n.copyWith(isRead: true, readAt: now))
-              .toList(),
-        ),
-      );
       _badge.set(result.unreadCount);
     } catch (e) {
       debugPrint('Mark all read skipped: $e');

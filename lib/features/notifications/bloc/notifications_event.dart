@@ -22,17 +22,7 @@ class NotificationsNextPageRequested extends NotificationsEvent {
   const NotificationsNextPageRequested();
 }
 
-/// Marks one notification read (a row tap or a push tap). The row may not be loaded.
-class NotificationMarkReadRequested extends NotificationsEvent {
-  final String id;
-
-  const NotificationMarkReadRequested(this.id);
-
-  @override
-  List<Object?> get props => [id];
-}
-
-/// "Mark all read".
+/// The feed was viewed: marks everything read on the server, leaving the rows on screen as they are.
 class NotificationsMarkAllReadRequested extends NotificationsEvent {
   const NotificationsMarkAllReadRequested();
 }

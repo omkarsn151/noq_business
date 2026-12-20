@@ -155,12 +155,6 @@ class PushMessageHandler {
         return;
       }
 
-      final notificationId = data['notification_id']?.toString();
-      if (notificationId != null && notificationId.isNotEmpty) {
-        // Fire and forget: the bloc calls the server and updates the badge, never blocking navigation.
-        _feed?.add(NotificationMarkReadRequested(notificationId));
-      }
-
       _openRoute(
         mapNotificationRoute(
           route: data['route']?.toString(),
