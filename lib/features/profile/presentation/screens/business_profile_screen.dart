@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
+import 'package:noq_business/core/common/app_alert_dialog.dart';
 import 'package:noq_business/core/common/app_appbar.dart';
+import 'package:noq_business/core/common/app_snackbar.dart';
+import 'package:noq_business/core/services/image_picker_service.dart';
+import 'package:noq_business/core/services/upload_service.dart';
 import 'package:noq_business/core/utils/app_colors.dart';
 import 'package:noq_business/features/profile/bloc/business_profile_bloc.dart';
 import 'package:noq_business/features/profile/bloc/business_profile_event.dart';
@@ -15,15 +21,34 @@ import 'package:noq_business/features/profile/presentation/widgets/overview_serv
 import 'package:noq_business/features/profile/presentation/widgets/profile_header_card.dart';
 import 'package:noq_business/features/profile/presentation/widgets/reviews_card.dart';
 import 'package:noq_business/features/profile/presentation/widgets/verification_card.dart';
+import 'package:noq_business/features/profile_edit/bloc/thumbnail_update_cubit.dart';
+import 'package:noq_business/features/profile_edit/bloc/thumbnail_update_state.dart';
 
-class BusinessProfileScreen extends StatefulWidget {
+/// Owns the screen-scoped [ThumbnailUpdateCubit]; the overview itself comes
+/// from the app-wide [BusinessProfileBloc].
+class BusinessProfileScreen extends StatelessWidget {
   const BusinessProfileScreen({super.key});
 
   @override
-  State<BusinessProfileScreen> createState() => _BusinessProfileScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ThumbnailUpdateCubit(),
+      child: const _BusinessProfileView(),
+    );
+  }
 }
 
-class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
+class _BusinessProfileView extends StatefulWidget {
+  const _BusinessProfileView();
+
+  @override
+  State<_BusinessProfileView> createState() => _BusinessProfileViewState();
+}
+
+class _BusinessProfileViewState extends State<_BusinessProfileView> {
+  final _imagePickerService = ImagePickerService();
+  final _uploadService = UploadService();
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +57,69 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
 
   void _load() {
     context.read<BusinessProfileBloc>().add(const BusinessProfileRequested());
+  }
+
+  /// Refreshes on return too, in case an admin decided meanwhile.
+  Future<void> _openEdit() async {
+    await context.push('/business-profile/edit');
+    if (mounted) _load();
+  }
+
+  /// Pick, check, confirm, then hand over to the cubit to upload and save.
+  Future<void> _changePhoto() async {
+    File? file;
+    try {
+      file = await _imagePickerService.pickImageFromGallery();
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.error(context, 'Could not open picker. Please try again.');
+      }
+      return;
+    }
+    if (file == null || !mounted) return;
+
+    final sizeError = _uploadService.validateSize(file);
+    if (sizeError != null) {
+      AppSnackbar.error(context, sizeError);
+      return;
+    }
+
+    final confirmed = await AppAlertDialog.show(
+      context,
+      // The chosen photo, cropped round the way the profile shows it.
+      header: Container(
+        width: 36.w,
+        height: 36.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.primaryLight, width: 4),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Image.file(file, fit: BoxFit.cover),
+      ),
+      title: 'Update shop photo?',
+      message:
+          'This photo will replace your current shop photo. Customers will '
+          'see it right away.',
+      primaryLabel: 'Update',
+      secondaryLabel: 'Cancel',
+    );
+    if (!confirmed || !mounted) return;
+
+    context.read<ThumbnailUpdateCubit>().updateThumbnail(file);
+  }
+
+  void _onThumbnailState(BuildContext context, ThumbnailUpdateState state) {
+    switch (state.status) {
+      case ThumbnailUpdateStatus.success:
+        AppSnackbar.success(context, 'Your photo is updated.');
+        _load();
+      case ThumbnailUpdateStatus.failure:
+        AppSnackbar.error(context, state.message);
+      case ThumbnailUpdateStatus.idle:
+      case ThumbnailUpdateStatus.uploading:
+        break;
+    }
   }
 
   @override
@@ -48,8 +136,11 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
         ],
       ),
       body: SafeArea(
-        child: BlocBuilder<BusinessProfileBloc, BusinessProfileState>(
-          builder: (context, state) => _body(state),
+        child: BlocListener<ThumbnailUpdateCubit, ThumbnailUpdateState>(
+          listener: _onThumbnailState,
+          child: BlocBuilder<BusinessProfileBloc, BusinessProfileState>(
+            builder: (context, state) => _body(state),
+          ),
         ),
       ),
     );
@@ -72,6 +163,8 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
     return _ProfileContent(
       overview: (state as BusinessProfileSuccess).overview,
       onRefresh: _load,
+      onEditTap: _openEdit,
+      onImageEditTap: _changePhoto,
     );
   }
 }
@@ -79,11 +172,22 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
 class _ProfileContent extends StatelessWidget {
   final BusinessOverviewModel overview;
   final VoidCallback onRefresh;
+  final VoidCallback onEditTap;
+  final VoidCallback onImageEditTap;
 
-  const _ProfileContent({required this.overview, required this.onRefresh});
+  const _ProfileContent({
+    required this.overview,
+    required this.onRefresh,
+    required this.onEditTap,
+    required this.onImageEditTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final isImageUploading = context.select(
+      (ThumbnailUpdateCubit cubit) => cubit.state.isUploading,
+    );
+
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: () async => onRefresh(),
@@ -96,8 +200,11 @@ class _ProfileContent extends StatelessWidget {
             ProfileHeaderCard(
               profile: overview.profile,
               stats: overview.stats,
-              onEditTap: () {},
+              hasPendingChange: overview.hasPendingChange,
+              onEditTap: onEditTap,
               onPreviewTap: () {},
+              onImageEditTap: onImageEditTap,
+              isImageUploading: isImageUploading,
             ),
             SizedBox(height: 2.h),
             ReviewsCard(

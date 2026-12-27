@@ -81,6 +81,12 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
 
   String? _countryCode;
 
+  /// Not on this form, but the save is a PUT: carry the loaded values back so
+  /// a re-save does not clear them. Currency is fixed after the first save.
+  String? _email;
+  String? _website;
+  String _currencyCode = 'INR';
+
   /// Set only while the address came from a picked search suggestion; sent
   /// as `place_id` so the backend can pin the exact place.
   String? _selectedPlaceId;
@@ -112,7 +118,10 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
         slug: '',
       );
       _categoryController.text = details.categoryName;
-      _descriptionController.text = details.description;
+      _descriptionController.text = details.description ?? '';
+      _email = details.email;
+      _website = details.website;
+      _currencyCode = details.currencyCode;
       _locationController.text = business.locationAddress ?? '';
       _addressController.text = details.addressLine;
       _addressLine2Controller.text = details.addressLine2 ?? '';
@@ -120,7 +129,7 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
       _cityController.text = details.city;
       _stateController.text = details.state;
       _postalCodeController.text = details.postalCode;
-      _gstNumberController.text = details.gstNumber;
+      _gstNumberController.text = details.gstNumber ?? '';
 
       for (final doc in business.documents) {
         final slotState = _UploadSlotState(
@@ -404,6 +413,9 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
         countryCode: _countryCode,
         placeId: _selectedPlaceId,
         description: _descriptionController.text.trim(),
+        email: _email,
+        website: _website,
+        currencyCode: _currencyCode,
         gstNumber: _gstNumberController.text.trim(),
         documentIds: [
           _licenseSlot.fileId!,

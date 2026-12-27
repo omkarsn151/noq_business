@@ -1,5 +1,6 @@
 import 'package:noq_business/core/api/api_endpoints.dart';
 import 'package:noq_business/core/api/dio_client.dart';
+import 'package:noq_business/features/business/data/business_model.dart';
 import 'package:noq_business/features/business_setup/data/business_hour_model.dart';
 
 class BusinessSetupRepository {
@@ -8,30 +9,44 @@ class BusinessSetupRepository {
   BusinessSetupRepository({DioClient? dioClient})
     : _dioClient = dioClient ?? DioClient();
 
-  Future<void> createBusiness({
+  /// Saves the Business Setup form with `PUT /business/profile`. The first call
+  /// creates the shop; later calls replace the profile. On an `approved` shop
+  /// the typed fields become a change request instead, and the returned
+  /// `business` still holds the CURRENT values: read
+  /// [BusinessModel.hasPendingChange] to tell the two apart.
+  ///
+  /// It is a PUT: every typed field is always sent, so a null clears it. Pass
+  /// the shop's current [categoryId] and [currencyCode]; both are immutable.
+  /// [documentIds] / [thumbnailUploadIds] are left out when null, which leaves
+  /// the files alone; a list replaces the whole set.
+  Future<BusinessModel> saveProfile({
     required String name,
     required String categoryId,
-    required String addressLine,
+    required String currencyCode,
+    String? description,
+    String? email,
+    String? website,
+    String? addressLine,
     String? addressLine2,
-    required String city,
-    required String state,
-    required String postalCode,
+    String? city,
+    String? state,
+    String? postalCode,
     String? countryCode,
     String? placeId,
-    required String description,
-    required String gstNumber,
-    required List<String> documentIds,
-    required List<String> thumbnailUploadIds,
+    String? gstNumber,
+    List<String>? documentIds,
+    List<String>? thumbnailUploadIds,
   }) async {
-    await _dioClient.put(
+    final response = await _dioClient.put(
       ApiEndpoints.createBusinesses,
       data: {
         'name': name,
         'category_id': categoryId,
-        'currency_code': 'INR',
+        'currency_code': currencyCode,
         'description': description,
+        'email': email,
+        'website': website,
         'address_line': addressLine,
-        // Always sent: this is a PUT, so an omitted field would be cleared.
         'address_line_2': addressLine2,
         'city': city,
         'state': state,
@@ -41,9 +56,12 @@ class BusinessSetupRepository {
         // server geocodes the address itself.
         'place_id': ?placeId,
         'gst_number': gstNumber,
-        'document_ids': documentIds,
-        'thumbnail_upload_ids': thumbnailUploadIds,
+        'document_ids': ?documentIds,
+        'thumbnail_upload_ids': ?thumbnailUploadIds,
       },
+    );
+    return BusinessModel.fromJson(
+      response.data['data'] as Map<String, dynamic>,
     );
   }
 

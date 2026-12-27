@@ -90,8 +90,6 @@ class _DocumentRow extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          // SizedBox(width: 1.w),
-          // Icon(Icons.chevron_right, size: 16.sp, color: AppColors.textSecondary),
         ],
       ),
     );

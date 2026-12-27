@@ -181,9 +181,6 @@ class PushMessageHandler {
     WidgetsBinding.instance.addPostFrameCallback((_) => consumePendingTap());
   }
 
-  @visibleForTesting
-  bool get hasPendingTap => _pendingTap != null;
-
   /// Forgets everything about the signed-out account.
   void clearSession() {
     _pendingTap = null;

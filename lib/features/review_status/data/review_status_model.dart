@@ -1,4 +1,5 @@
 import 'package:noq_business/core/enums/business_status.dart';
+import 'package:noq_business/features/business/data/pending_change_model.dart';
 
 class ReviewStatusTimelineItemModel {
   final String key;
@@ -97,12 +98,22 @@ class ReviewStatusModel {
   final List<ReviewStatusTimelineItemModel> timeline;
   final ReviewStatusActionsModel actions;
 
+  /// True only while a profile change waits on an admin. [actions] has
+  /// `canEdit == false` then, but there is no review to cancel: say the change
+  /// is being verified instead of offering Cancel Review.
+  final bool hasPendingChange;
+
+  /// The latest request that still matters (pending or rejected), or null.
+  final PendingChangeModel? pendingChange;
+
   const ReviewStatusModel({
     required this.reviewStatus,
     required this.header,
     required this.summary,
     required this.timeline,
     required this.actions,
+    this.hasPendingChange = false,
+    this.pendingChange,
   });
 
   factory ReviewStatusModel.fromJson(Map<String, dynamic> json) {
@@ -126,6 +137,8 @@ class ReviewStatusModel {
               json['actions'] as Map<String, dynamic>,
             )
           : const ReviewStatusActionsModel(),
+      hasPendingChange: json['has_pending_change'] as bool? ?? false,
+      pendingChange: PendingChangeModel.maybeFromJson(json['pending_change']),
     );
   }
 }

@@ -20,6 +20,11 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
   /// Only set when the address came from a picked search suggestion.
   final String? placeId;
   final String description;
+
+  /// Not on the Setup form; the loaded values are sent back unchanged.
+  final String? email;
+  final String? website;
+  final String currencyCode;
   final String gstNumber;
   final List<String> documentIds;
   final List<String> thumbnailUploadIds;
@@ -35,6 +40,9 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
     this.countryCode,
     this.placeId,
     required this.description,
+    this.email,
+    this.website,
+    required this.currencyCode,
     required this.gstNumber,
     required this.documentIds,
     required this.thumbnailUploadIds,
@@ -52,6 +60,9 @@ class BusinessSetupSubmitted extends BusinessSetupEvent {
     countryCode,
     placeId,
     description,
+    email,
+    website,
+    currencyCode,
     gstNumber,
     documentIds,
     thumbnailUploadIds,

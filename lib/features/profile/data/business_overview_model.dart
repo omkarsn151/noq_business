@@ -1,3 +1,4 @@
+import 'package:noq_business/features/business/data/pending_change_model.dart';
 import 'package:noq_business/core/utils/currency_format.dart';
 
 /// Where a KYC paper stands. The API sends four values and leaves the wording
@@ -17,32 +18,6 @@ VerificationStatus _verificationStatusFrom(String? value) {
   }
 }
 
-/// The address split into fields, for the Edit screen. Every part is null
-/// until the owner saves one.
-class OverviewAddressParts {
-  final String? addressLine;
-  final String? city;
-  final String? state;
-  final String? postalCode;
-
-  const OverviewAddressParts({
-    this.addressLine,
-    this.city,
-    this.state,
-    this.postalCode,
-  });
-
-  factory OverviewAddressParts.fromJson(Map<String, dynamic>? json) {
-    if (json == null) return const OverviewAddressParts();
-    return OverviewAddressParts(
-      addressLine: json['address_line']?.toString(),
-      city: json['city']?.toString(),
-      state: json['state']?.toString(),
-      postalCode: json['postal_code']?.toString(),
-    );
-  }
-}
-
 /// The header block - name, category, photo and the ready-to-print address.
 class OverviewProfile {
   final String id;
@@ -51,7 +26,6 @@ class OverviewProfile {
 
   /// One printable line. Null until they save an address.
   final String? address;
-  final OverviewAddressParts addressParts;
 
   /// Null until they upload a photo.
   final String? imageUrl;
@@ -61,7 +35,6 @@ class OverviewProfile {
     this.name = '',
     this.categoryName = '',
     this.address,
-    this.addressParts = const OverviewAddressParts(),
     this.imageUrl,
   });
 
@@ -72,9 +45,6 @@ class OverviewProfile {
       name: json['name']?.toString() ?? '',
       categoryName: json['category_name']?.toString() ?? '',
       address: json['address']?.toString(),
-      addressParts: OverviewAddressParts.fromJson(
-        json['address_parts'] as Map<String, dynamic>?,
-      ),
       imageUrl: json['image_url']?.toString(),
     );
   }
@@ -84,8 +54,6 @@ class OverviewProfile {
     final line = address?.trim();
     return line == null || line.isEmpty ? 'No address added yet' : line;
   }
-
-  bool get hasAddress => (address?.trim() ?? '').isNotEmpty;
 }
 
 /// The star tile. [average] and [totalReviews] are null together on a shop
@@ -104,8 +72,6 @@ class OverviewRating {
       totalReviews: (json['total_reviews'] as num?)?.toInt(),
     );
   }
-
-  bool get hasRating => average != null;
 
   /// '4.8' - a dash while the shop has no reviews at all.
   String get averageLabel => average?.toStringAsFixed(1) ?? '-';
@@ -387,6 +353,12 @@ class BusinessOverviewModel {
   final OverviewGallery gallery;
   final OverviewVerification verification;
 
+  /// True only while a profile change waits on an admin.
+  final bool hasPendingChange;
+
+  /// The latest request that still matters (pending or rejected), or null.
+  final PendingChangeModel? pendingChange;
+
   const BusinessOverviewModel({
     this.profile = const OverviewProfile(),
     this.stats = const OverviewStats(),
@@ -394,6 +366,8 @@ class BusinessOverviewModel {
     this.services = const OverviewServices(),
     this.gallery = const OverviewGallery(),
     this.verification = const OverviewVerification(),
+    this.hasPendingChange = false,
+    this.pendingChange,
   });
 
   /// Takes the full response envelope and reads `data`.
@@ -416,6 +390,8 @@ class BusinessOverviewModel {
       verification: OverviewVerification.fromJson(
         data['verification'] as Map<String, dynamic>?,
       ),
+      hasPendingChange: data['has_pending_change'] as bool? ?? false,
+      pendingChange: PendingChangeModel.maybeFromJson(data['pending_change']),
     );
   }
 }

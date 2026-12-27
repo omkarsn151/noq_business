@@ -36,7 +36,6 @@ class UploadService {
         contentType: mimeType != null ? MediaType.parse(mimeType) : null,
       ),
     });
-    print("purpose: $purpose");
 
     final response = await _dioClient.post(
       ApiEndpoints.upload,

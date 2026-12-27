@@ -9,12 +9,25 @@ class ProfileHeaderCard extends StatelessWidget {
   final VoidCallback? onEditTap;
   final VoidCallback? onPreviewTap;
 
+  /// Change the shop photo. Photos are never verified, so this stays enabled
+  /// even while a profile change is pending.
+  final VoidCallback? onImageEditTap;
+
+  /// Shows a spinner over the avatar and ignores taps while a photo uploads.
+  final bool isImageUploading;
+
+  /// A profile change is waiting on an admin; shows an informational chip.
+  final bool hasPendingChange;
+
   const ProfileHeaderCard({
     super.key,
     required this.profile,
     required this.stats,
     this.onEditTap,
     this.onPreviewTap,
+    this.onImageEditTap,
+    this.isImageUploading = false,
+    this.hasPendingChange = false,
   });
 
   @override
@@ -64,23 +77,10 @@ class ProfileHeaderCard extends StatelessWidget {
               children: [
                 Transform.translate(
                   offset: Offset(0, -7.w),
-                  child: Container(
-                    width: 18.w,
-                    height: 18.w,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.background, width: 3),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: profile.imageUrl != null
-                        ? Image.network(
-                            profile.imageUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                Icon(Icons.storefront_outlined, size: 24.sp),
-                          )
-                        : Icon(Icons.storefront_outlined, size: 24.sp),
+                  child: _EditableAvatar(
+                    imageUrl: profile.imageUrl,
+                    isUploading: isImageUploading,
+                    onTap: onImageEditTap,
                   ),
                 ),
                 Transform.translate(
@@ -89,6 +89,10 @@ class ProfileHeaderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(profile.name, style: Theme.of(context).textTheme.titleMedium),
+                      if (hasPendingChange) ...[
+                        SizedBox(height: 0.8.h),
+                        const _PendingChangeChip(),
+                      ],
                       if (profile.categoryName.isNotEmpty) ...[
                         SizedBox(height: 0.5.h),
                         Row(
@@ -120,28 +124,143 @@ class ProfileHeaderCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(height: 2.h),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: onPreviewTap,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.w),
-                            ),
-                            padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                          ),
-                          icon: Icon(Icons.remove_red_eye_outlined, size: 16.sp),
-                          label: const Text('Preview Profile'),
-                        ),
-                      ),
+                      SizedBox(height: 1.h),
+                      // SizedBox(height: 2.h),
+                      // SizedBox(
+                      //   width: double.infinity,
+                      //   child: OutlinedButton.icon(
+                      //     onPressed: onPreviewTap,
+                      //     style: OutlinedButton.styleFrom(
+                      //       foregroundColor: AppColors.primary,
+                      //       side: const BorderSide(color: AppColors.primary),
+                      //       shape: RoundedRectangleBorder(
+                      //         borderRadius: BorderRadius.circular(8.w),
+                      //       ),
+                      //       padding: EdgeInsets.symmetric(vertical: 1.5.h),
+                      //     ),
+                      //     icon: Icon(Icons.remove_red_eye_outlined, size: 16.sp),
+                      //     label: const Text('Preview Profile'),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
                 _StatsRow(stats: stats),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The round shop photo with a camera badge. Tapping either changes it.
+class _EditableAvatar extends StatelessWidget {
+  final String? imageUrl;
+  final bool isUploading;
+  final VoidCallback? onTap;
+
+  const _EditableAvatar({
+    required this.imageUrl,
+    required this.isUploading,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Icon(Icons.storefront_outlined, size: 24.sp);
+
+    return GestureDetector(
+      onTap: isUploading ? null : onTap,
+      child: SizedBox(
+        width: 18.w,
+        height: 18.w,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 18.w,
+              height: 18.w,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.background, width: 3),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (imageUrl != null)
+                    Image.network(
+                      imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => placeholder,
+                    )
+                  else
+                    placeholder,
+                  if (isUploading)
+                    Container(
+                      color: Colors.black38,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: 6.w,
+                        height: 6.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: AppColors.background,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (onTap != null)
+              Positioned(
+                right: -0.5.w,
+                bottom: -0.5.w,
+                child: Container(
+                  padding: EdgeInsets.all(1.2.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.background, width: 2),
+                  ),
+                  child: Icon(
+                    Icons.image_rounded,
+                    size: 13.sp,
+                    color: AppColors.background,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PendingChangeChip extends StatelessWidget {
+  const _PendingChangeChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.4.h),
+      decoration: BoxDecoration(
+        color: AppColors.blue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(5.w),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.schedule_rounded, size: 13.sp, color: AppColors.blue),
+          SizedBox(width: 1.w),
+          Text(
+            'Changes under verification',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: AppColors.blue,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

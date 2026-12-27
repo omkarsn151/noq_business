@@ -31,56 +31,10 @@ class BusinessHourModel {
     );
   }
 
-  static const List<String> dayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ];
-
-  static const List<String> shortDayNames = [
-    'Sun',
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-  ];
-
-  static const TimeOfDay defaultOpensAt = TimeOfDay(hour: 10, minute: 0);
-  static const TimeOfDay defaultClosesAt = TimeOfDay(hour: 19, minute: 0);
   static const TimeOfDay defaultBreakStart = TimeOfDay(hour: 13, minute: 0);
   static const TimeOfDay defaultBreakEnd = TimeOfDay(hour: 14, minute: 0);
 
-  /// The starting week: open Monday–Saturday on default hours, closed Sunday.
-  static List<BusinessHourModel> initialWeek() {
-    return List.generate(7, (day) {
-      if (day == 0) return const BusinessHourModel(dayOfWeek: 0, isClosed: true);
-      return BusinessHourModel(
-        dayOfWeek: day,
-        opensAt: defaultOpensAt,
-        closesAt: defaultClosesAt,
-      );
-    });
-  }
-
-  String get dayName => dayNames[dayOfWeek];
-
-  String get shortDayName => shortDayNames[dayOfWeek];
-
   bool get hasBreak => breakStart != null || breakEnd != null;
-
-  /// Whether this day is fully filled in — a closed day always is.
-  bool get isComplete {
-    if (isClosed) return true;
-    if (opensAt == null || closesAt == null) return false;
-    if (hasBreak && (breakStart == null || breakEnd == null)) return false;
-    return true;
-  }
 
   /// The first problem with this day, or null when it is valid.
   String? get error {
@@ -120,18 +74,6 @@ class BusinessHourModel {
       closesAt: closesAt ?? this.closesAt,
       breakStart: clearBreak ? null : (breakStart ?? this.breakStart),
       breakEnd: clearBreak ? null : (breakEnd ?? this.breakEnd),
-    );
-  }
-
-  /// Copies [other]'s timings onto this day, keeping this day's [dayOfWeek].
-  BusinessHourModel withTimingsOf(BusinessHourModel other) {
-    return BusinessHourModel(
-      dayOfWeek: dayOfWeek,
-      isClosed: other.isClosed,
-      opensAt: other.opensAt,
-      closesAt: other.closesAt,
-      breakStart: other.breakStart,
-      breakEnd: other.breakEnd,
     );
   }
 

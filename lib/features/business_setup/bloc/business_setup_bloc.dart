@@ -19,9 +19,10 @@ class BusinessSetupBloc extends Bloc<BusinessSetupEvent, BusinessSetupState> {
   ) async {
     emit(const BusinessSetupLoading());
     try {
-      await _repository.createBusiness(
+      await _repository.saveProfile(
         name: event.name,
         categoryId: event.categoryId,
+        currencyCode: event.currencyCode,
         addressLine: event.addressLine,
         addressLine2: event.addressLine2,
         city: event.city,
@@ -30,6 +31,8 @@ class BusinessSetupBloc extends Bloc<BusinessSetupEvent, BusinessSetupState> {
         countryCode: event.countryCode,
         placeId: event.placeId,
         description: event.description,
+        email: event.email,
+        website: event.website,
         gstNumber: event.gstNumber,
         documentIds: event.documentIds,
         thumbnailUploadIds: event.thumbnailUploadIds,

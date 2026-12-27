@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
+import 'package:noq_business/core/common/app_alert_dialog.dart';
 import 'package:noq_business/core/common/app_appbar.dart';
 import 'package:noq_business/core/common/app_snackbar.dart';
 import 'package:noq_business/core/services/notifications/notification_opt_in.dart';
@@ -13,6 +14,7 @@ import 'package:noq_business/features/notifications/bloc/notifications_event.dar
 import 'package:noq_business/features/notifications/bloc/notifications_state.dart';
 import 'package:noq_business/features/notifications/bloc/unread_badge_cubit.dart';
 import 'package:noq_business/features/notifications/data/notification_model.dart';
+import 'package:noq_business/features/notifications/data/notification_types.dart';
 import 'package:noq_business/features/notifications/presentation/notification_navigation.dart';
 import 'package:noq_business/features/notifications/presentation/widgets/notification_tile.dart';
 import 'package:noq_business/features/notifications/presentation/widgets/notifications_loading_widget.dart';
@@ -36,7 +38,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _refresh() => context.read<NotificationsBloc>().add(const NotificationsRefreshRequested());
 
-  void _onTap(NotificationModel notification) => openNotificationLink(notification.link);
+  void _onTap(NotificationModel notification) {
+    if (NotificationTypes.businessChange.contains(notification.type)) {
+      _showChangeDialog(notification);
+    } else {
+      openNotificationLink(notification.link);
+    }
+  }
+
+  /// Profile-change notifications have nowhere useful to go: show the whole
+  /// message, exactly as the server wrote it, with a single OK.
+  void _showChangeDialog(NotificationModel notification) {
+    final (icon, color) = NotificationTile.styleOf(notification.tone);
+    AppAlertDialog.show(
+      context,
+      icon: icon,
+      iconColor: color,
+      iconBackgroundColor: color.withValues(alpha: 0.12),
+      title: notification.title,
+      message: '${notification.body}\n\n${formatDateTime(notification.createdAt)}',
+      primaryLabel: 'OK',
+      secondaryLabel: null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

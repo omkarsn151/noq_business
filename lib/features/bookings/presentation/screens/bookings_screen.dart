@@ -323,22 +323,6 @@ class _BookingsMessage extends StatelessWidget {
               ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ),
-          SizedBox(height: 1.5.h),
-          Center(
-            child: InkWell(
-              onTap: onRetry,
-              borderRadius: BorderRadius.circular(4.w),
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 1.25.h, horizontal: 8.w),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primary),
-                  borderRadius: BorderRadius.circular(4.w),
-                ),
-                child: Text('Reload', style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.primary, fontWeight: FontWeight.w600)),
-              ),
-            ),
-          ),
         ],
       ),
     );

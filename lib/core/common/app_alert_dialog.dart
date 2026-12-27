@@ -6,9 +6,12 @@ import 'package:noq_business/core/utils/app_colors.dart';
 class AppAlertDialog {
   AppAlertDialog._();
 
+  /// Pass [header] to show your own widget (e.g. an image preview) in place
+  /// of the round [icon] badge; one of the two is required.
   static Future<bool> show(
     BuildContext context, {
-    required IconData icon,
+    IconData? icon,
+    Widget? header,
     required String title,
     required String message,
     String primaryLabel = 'Yes',
@@ -16,6 +19,7 @@ class AppAlertDialog {
     Color? iconColor,
     Color? iconBackgroundColor,
   }) async {
+    assert(icon != null || header != null, 'Pass an icon or a header.');
     final result = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -28,19 +32,20 @@ class AppAlertDialog {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 15.w,
-                  height: 15.w,
-                  decoration: BoxDecoration(
-                    color: iconBackgroundColor ?? AppColors.primaryLight,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 32.sp,
-                    color: iconColor ?? AppColors.primary,
-                  ),
-                ),
+                header ??
+                    Container(
+                      width: 15.w,
+                      height: 15.w,
+                      decoration: BoxDecoration(
+                        color: iconBackgroundColor ?? AppColors.primaryLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 32.sp,
+                        color: iconColor ?? AppColors.primary,
+                      ),
+                    ),
                 SizedBox(height: 2.5.h),
                 Text(
                   title,
